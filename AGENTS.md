@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All UI copy is Spanish. Why: the app is for Spanish-speaking pet owners.
+- No backend: all app data lives in the single context store in `src/store/` (`usePetCare`), persisted to localStorage. Pages never keep their own copy of pets, appointments, vaccines or user data. Why: the user required one shared store and no backend.
+- The services catalogue (`SERVICIOS` in `src/store/seed.ts`) is not persisted; only user, pets, appointments and vaccines are. Why: bundled image URLs and prices must stay current across builds.
+- Derived values (age, upcoming appointments, counters, formatting) are pure functions in `src/store/selectors.ts`, tested in `src/test/selectors.test.ts`. Why: age must always be computed from `fechaNacimiento`, never stored.
+- Date- and random-dependent UI reads "today" via `useHoy()` (null on first render). Why: avoids SSR hydration mismatches.
+- Routing uses TanStack Router file routes (not react-router). Why: the project stack fixes the router.
+- Colors come from tokens in `src/styles.css` (primary peach, secondary lilac, accent butter, sky, rose); headings use `font-display` (Fredoka), body Nunito.

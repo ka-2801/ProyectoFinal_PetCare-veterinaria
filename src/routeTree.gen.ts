@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as ServiciosRouteImport } from './routes/servicios'
+import { Route as VacunasRouteImport } from './routes/vacunas'
+import { Route as CitasIndexRouteImport } from './routes/citas.index'
+import { Route as CitasNuevaRouteImport } from './routes/citas.nueva'
+import { Route as MascotasIndexRouteImport } from './routes/mascotas.index'
+import { Route as MascotasIdRouteImport } from './routes/mascotas.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiciosRoute = ServiciosRouteImport.update({
+  id: '/servicios',
+  path: '/servicios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VacunasRoute = VacunasRouteImport.update({
+  id: '/vacunas',
+  path: '/vacunas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitasIndexRoute = CitasIndexRouteImport.update({
+  id: '/citas/',
+  path: '/citas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitasNuevaRoute = CitasNuevaRouteImport.update({
+  id: '/citas/nueva',
+  path: '/citas/nueva',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MascotasIndexRoute = MascotasIndexRouteImport.update({
+  id: '/mascotas/',
+  path: '/mascotas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MascotasIdRoute = MascotasIdRouteImport.update({
+  id: '/mascotas/$id',
+  path: '/mascotas/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/perfil': typeof PerfilRoute
+  '/servicios': typeof ServiciosRoute
+  '/vacunas': typeof VacunasRoute
+  '/citas/nueva': typeof CitasNuevaRoute
+  '/mascotas/$id': typeof MascotasIdRoute
+  '/citas/': typeof CitasIndexRoute
+  '/mascotas/': typeof MascotasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/perfil': typeof PerfilRoute
+  '/servicios': typeof ServiciosRoute
+  '/vacunas': typeof VacunasRoute
+  '/citas/nueva': typeof CitasNuevaRoute
+  '/mascotas/$id': typeof MascotasIdRoute
+  '/citas': typeof CitasIndexRoute
+  '/mascotas': typeof MascotasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/perfil': typeof PerfilRoute
+  '/servicios': typeof ServiciosRoute
+  '/vacunas': typeof VacunasRoute
+  '/citas/nueva': typeof CitasNuevaRoute
+  '/mascotas/$id': typeof MascotasIdRoute
+  '/citas/': typeof CitasIndexRoute
+  '/mascotas/': typeof MascotasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/perfil'
+    | '/servicios'
+    | '/vacunas'
+    | '/citas/nueva'
+    | '/mascotas/$id'
+    | '/citas/'
+    | '/mascotas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/perfil'
+    | '/servicios'
+    | '/vacunas'
+    | '/citas/nueva'
+    | '/mascotas/$id'
+    | '/citas'
+    | '/mascotas'
+  id:
+    | '__root__'
+    | '/'
+    | '/perfil'
+    | '/servicios'
+    | '/vacunas'
+    | '/citas/nueva'
+    | '/mascotas/$id'
+    | '/citas/'
+    | '/mascotas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PerfilRoute: typeof PerfilRoute
+  ServiciosRoute: typeof ServiciosRoute
+  VacunasRoute: typeof VacunasRoute
+  CitasNuevaRoute: typeof CitasNuevaRoute
+  MascotasIdRoute: typeof MascotasIdRoute
+  CitasIndexRoute: typeof CitasIndexRoute
+  MascotasIndexRoute: typeof MascotasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servicios': {
+      id: '/servicios'
+      path: '/servicios'
+      fullPath: '/servicios'
+      preLoaderRoute: typeof ServiciosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vacunas': {
+      id: '/vacunas'
+      path: '/vacunas'
+      fullPath: '/vacunas'
+      preLoaderRoute: typeof VacunasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/citas/': {
+      id: '/citas/'
+      path: '/citas'
+      fullPath: '/citas/'
+      preLoaderRoute: typeof CitasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/citas/nueva': {
+      id: '/citas/nueva'
+      path: '/citas/nueva'
+      fullPath: '/citas/nueva'
+      preLoaderRoute: typeof CitasNuevaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mascotas/': {
+      id: '/mascotas/'
+      path: '/mascotas'
+      fullPath: '/mascotas/'
+      preLoaderRoute: typeof MascotasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mascotas/$id': {
+      id: '/mascotas/$id'
+      path: '/mascotas/$id'
+      fullPath: '/mascotas/$id'
+      preLoaderRoute: typeof MascotasIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PerfilRoute: PerfilRoute,
+  ServiciosRoute: ServiciosRoute,
+  VacunasRoute: VacunasRoute,
+  CitasNuevaRoute: CitasNuevaRoute,
+  MascotasIdRoute: MascotasIdRoute,
+  CitasIndexRoute: CitasIndexRoute,
+  MascotasIndexRoute: MascotasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
