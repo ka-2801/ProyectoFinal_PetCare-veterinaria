@@ -71,7 +71,7 @@ const PANTALLAS: { pantalla: string; entradas: string; salidas: string; lee: str
   { pantalla: "Mis citas", entradas: "Filtros, cancelar, completar", salidas: "Listas por estado, detalle", lee: "citas, mascotas, servicios", escribe: "citas" },
   { pantalla: "Vacunas", entradas: "Formulario de vacuna", salidas: "Estado de vacunación, historial", lee: "mascotas, vacunas", escribe: "vacunas" },
   { pantalla: "Servicios", entradas: "Ver detalles, agendar", salidas: "Catálogo y detalle", lee: "servicios", escribe: "—" },
-  { pantalla: "Mi perfil", entradas: "Datos personales, preferencias", salidas: "Datos guardados, accesos a mascotas", lee: "usuario, mascotas", escribe: "usuario (y reinicio de datos al cerrar sesión)" },
+  { pantalla: "Mi perfil", entradas: "Datos personales, preferencias", salidas: "Datos guardados, accesos a mascotas", lee: "usuario, mascotas", escribe: "perfil y preferencias; cierre de sesión" },
 ];
 
 const MODULOS: { dato: string; pantallas: string }[] = [
@@ -172,7 +172,7 @@ function Diagrama() {
         <h2 id="titulo-modulos" className="text-xl">
           Módulos de datos compartidos
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Todas las pantallas usan el mismo store (React Context con localStorage); ninguna guarda su propia copia.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Las pantallas usan el mismo store de React y guardan los cambios en Supabase con la sesión de cada usuario.</p>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
           {MODULOS.map((m) => (
             <div key={m.dato} className="rounded-3xl bg-secondary/40 p-4">

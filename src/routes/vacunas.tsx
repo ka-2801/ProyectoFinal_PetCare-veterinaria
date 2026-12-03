@@ -68,11 +68,17 @@ function Vacunas() {
     setFormularioAbierto(true);
   }
 
-  function confirmarEliminar() {
+  async function confirmarEliminar() {
     if (!porEliminar) return;
-    eliminarVacuna(porEliminar.id);
-    toast.success(`La vacuna ${porEliminar.nombre} se eliminó del registro.`);
-    setPorEliminar(null);
+    try {
+      await eliminarVacuna(porEliminar.id);
+      toast.success(`La vacuna ${porEliminar.nombre} se eliminó del registro.`);
+      setPorEliminar(null);
+    } catch (error) {
+      toast.error("No se pudo eliminar la vacuna.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    }
   }
 
   const alDia = resumen.estado === "Al día";

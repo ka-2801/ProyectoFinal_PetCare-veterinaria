@@ -88,6 +88,7 @@ function IniciarSesion() {
             Para habilitar el acceso, configura las variables {faltantes.join(" y ")} en Secrets y ejecuta la migración de Supabase.
           </p>
         ) : null}
+        {auth.configurationError ? <p role="alert" className="mt-4 rounded-2xl bg-destructive/10 p-3 text-left text-sm text-destructive">{auth.configurationError}</p> : null}
         {error ? <p role="alert" className="mt-4 rounded-2xl bg-destructive/10 p-3 text-left text-sm text-destructive">{error}</p> : null}
       </section>
     </main>

@@ -11,6 +11,7 @@ import { MascotaFormulario } from "@/components/mascotas/MascotaFormulario";
 import { SelectorFoto } from "@/components/SelectorFoto";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/store/auth-context";
 import { usePetCare } from "@/store/petcare-store";
 import { sinErrores, soloDigitos, validarPerfil } from "@/store/validaciones";
 
@@ -29,11 +30,14 @@ export const Route = createFileRoute("/perfil")({
 });
 
 function MiPerfil() {
-  const { usuario, mascotas, listo, actualizarUsuario, restablecerDatos } = usePetCare();
+  const { usuario, mascotas, listo, actualizarUsuario } = usePetCare();
+  const auth = useAuth();
   const [form, setForm] = useState({ nombre: usuario.nombre, correo: usuario.correo, telefono: usuario.telefono, foto: usuario.foto });
   const [errores, setErrores] = useState<ReturnType<typeof validarPerfil>>({});
   const [formularioMascota, setFormularioMascota] = useState(false);
   const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [cerrandoSesion, setCerrandoSesion] = useState(false);
 
   // Los datos guardados se leen después de montar: se copian al formulario cuando están listos.
   useEffect(() => {
@@ -44,7 +48,7 @@ function MiPerfil() {
 
   const cambiar = (clave: keyof typeof form, valor: string) => setForm((a) => ({ ...a, [clave]: valor }));
 
-  function guardar(e: FormEvent) {
+  async function guardar(e: FormEvent) {
     e.preventDefault();
     const encontrados = validarPerfil(form);
     setErrores(encontrados);
@@ -52,19 +56,43 @@ function MiPerfil() {
       toast.error("Revisa los campos marcados.");
       return;
     }
-    actualizarUsuario({ nombre: form.nombre.trim(), correo: form.correo.trim(), telefono: soloDigitos(form.telefono), foto: form.foto });
-    toast.success("Tus datos se guardaron.");
+    setGuardando(true);
+    try {
+      await actualizarUsuario({ nombre: form.nombre.trim(), telefono: soloDigitos(form.telefono), foto: form.foto });
+      toast.success("Tus datos se guardaron.");
+    } catch (error) {
+      toast.error("No se pudieron guardar tus datos.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    } finally {
+      setGuardando(false);
+    }
   }
 
-  function cambiarPreferencia(clave: "notificaciones" | "recordatorios", valor: boolean) {
-    actualizarUsuario({ preferencias: { ...usuario.preferencias, [clave]: valor } });
-    toast.success(valor ? "Preferencia activada." : "Preferencia desactivada.");
+  async function cambiarPreferencia(clave: "notificaciones" | "recordatorios", valor: boolean) {
+    try {
+      await actualizarUsuario({ preferencias: { ...usuario.preferencias, [clave]: valor } });
+      toast.success(valor ? "Preferencia activada." : "Preferencia desactivada.");
+    } catch (error) {
+      toast.error("No se pudo guardar la preferencia.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    }
   }
 
-  function cerrarSesion() {
-    restablecerDatos();
-    setConfirmarSalida(false);
-    toast.success("Sesión cerrada. Se restablecieron los datos de ejemplo.");
+  async function cerrarSesion() {
+    setCerrandoSesion(true);
+    try {
+      await auth.cerrarSesion();
+      setConfirmarSalida(false);
+      toast.success("Sesión cerrada correctamente.");
+    } catch (error) {
+      toast.error("No se pudo cerrar la sesión.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    } finally {
+      setCerrandoSesion(false);
+    }
   }
 
   return (
@@ -85,13 +113,13 @@ function MiPerfil() {
             <input id="perfil-nombre" className={claseCampo} value={form.nombre} onChange={(e) => cambiar("nombre", e.target.value)} autoComplete="name" {...conError("perfil-nombre", errores.nombre)} />
           </Campo>
           <Campo id="perfil-correo" etiqueta="Correo electrónico" error={errores.correo}>
-            <input id="perfil-correo" type="email" className={claseCampo} value={form.correo} onChange={(e) => cambiar("correo", e.target.value)} autoComplete="email" {...conError("perfil-correo", errores.correo)} />
+            <input id="perfil-correo" type="email" className={claseCampo} value={form.correo} readOnly autoComplete="email" {...conError("perfil-correo", errores.correo)} />
           </Campo>
           <Campo id="perfil-telefono" etiqueta="Teléfono" ayuda="10 dígitos" error={errores.telefono}>
             <input id="perfil-telefono" type="tel" inputMode="numeric" className={claseCampo} value={form.telefono} onChange={(e) => cambiar("telefono", e.target.value)} autoComplete="tel" {...conError("perfil-telefono", errores.telefono)} />
           </Campo>
-          <Button type="submit">
-            <Save /> Guardar cambios
+          <Button type="submit" disabled={guardando}>
+            <Save /> {guardando ? "Guardando…" : "Guardar cambios"}
           </Button>
         </form>
 
@@ -153,7 +181,7 @@ function MiPerfil() {
             </ul>
           </section>
 
-          <Button variant="outline" className="w-full" onClick={() => setConfirmarSalida(true)}>
+          <Button variant="outline" className="w-full" onClick={() => setConfirmarSalida(true)} disabled={cerrandoSesion}>
             <LogOut /> Cerrar sesión
           </Button>
         </div>
@@ -165,10 +193,10 @@ function MiPerfil() {
         abierto={confirmarSalida}
         onCerrar={() => setConfirmarSalida(false)}
         titulo="¿Cerrar sesión?"
-        descripcion="Como PetCare no usa cuentas reales, se reiniciarán los datos de ejemplo y se perderán los cambios que hiciste."
-        confirmar="Sí, cerrar sesión"
+        descripcion="Se cerrará tu sesión de Google. Tus mascotas, citas y vacunas seguirán guardadas en tu cuenta."
+        confirmar={cerrandoSesion ? "Cerrando sesión…" : "Sí, cerrar sesión"}
         volver="No, quedarme"
-        onConfirmar={cerrarSesion}
+        onConfirmar={() => void cerrarSesion()}
       />
     </div>
   );

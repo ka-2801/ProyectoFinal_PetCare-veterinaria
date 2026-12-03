@@ -101,12 +101,17 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.pets enable row level security;
 alter table public.services enable row level security;
 alter table public.appointments enable row level security;
 alter table public.vaccines enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant select on public.services to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.pets, public.appointments, public.vaccines to authenticated;
 
 drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own" on public.profiles for select to authenticated using (id = (select auth.uid()));
@@ -176,24 +181,3 @@ on conflict (id) do update set
   price_max = excluded.price_max,
   image_url = excluded.image_url,
   active = excluded.active;
-
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('pet-photos', 'pet-photos', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit;
-
-drop policy if exists "pet_photos_public_read" on storage.objects;
-create policy "pet_photos_public_read" on storage.objects for select using (bucket_id = 'pet-photos');
-drop policy if exists "pet_photos_insert_own_folder" on storage.objects;
-create policy "pet_photos_insert_own_folder" on storage.objects for insert to authenticated with check (
-  bucket_id = 'pet-photos' and (storage.foldername(name))[1] = (select auth.uid())::text
-);
-drop policy if exists "pet_photos_update_own_folder" on storage.objects;
-create policy "pet_photos_update_own_folder" on storage.objects for update to authenticated using (
-  bucket_id = 'pet-photos' and (storage.foldername(name))[1] = (select auth.uid())::text
-) with check (
-  bucket_id = 'pet-photos' and (storage.foldername(name))[1] = (select auth.uid())::text
-);
-drop policy if exists "pet_photos_delete_own_folder" on storage.objects;
-create policy "pet_photos_delete_own_folder" on storage.objects for delete to authenticated using (
-  bucket_id = 'pet-photos' and (storage.foldername(name))[1] = (select auth.uid())::text
-);

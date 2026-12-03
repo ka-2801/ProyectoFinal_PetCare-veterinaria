@@ -1,8 +1,11 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+
+// This suite only checks route matching; loading the server-only chatbot function is unnecessary.
+vi.mock("@/components/PettyBott", () => ({ PettyBott: () => null }));
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.

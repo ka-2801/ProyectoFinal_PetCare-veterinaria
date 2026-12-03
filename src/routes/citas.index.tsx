@@ -50,18 +50,30 @@ function MisCitas() {
   const mascotaDe = (c: Cita) => mascotas.find((m) => m.id === c.mascotaId);
   const servicioDe = (c: Cita) => servicios.find((s) => s.id === c.servicioId);
 
-  function completar(c: Cita) {
-    actualizarCita(c.id, { estado: "Completada" });
-    toast.success("La cita se marcó como completada.");
-    setDetalleId(null);
+  async function completar(c: Cita) {
+    try {
+      await actualizarCita(c.id, { estado: "Completada" });
+      toast.success("La cita se marcó como completada.");
+      setDetalleId(null);
+    } catch (error) {
+      toast.error("No se pudo actualizar la cita.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    }
   }
 
-  function cancelar() {
+  async function cancelar() {
     if (!porCancelarId) return;
-    actualizarCita(porCancelarId, { estado: "Cancelada" });
-    toast.success("La cita se canceló.");
-    setPorCancelarId(null);
-    setDetalleId(null);
+    try {
+      await actualizarCita(porCancelarId, { estado: "Cancelada" });
+      toast.success("La cita se canceló.");
+      setPorCancelarId(null);
+      setDetalleId(null);
+    } catch (error) {
+      toast.error("No se pudo cancelar la cita.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    }
   }
 
   function Lista({ lista, vacio }: { lista: Cita[]; vacio: string }) {

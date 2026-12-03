@@ -160,21 +160,6 @@ function mapVaccine(row: VaccineRow): Vacuna {
   };
 }
 
-async function guardarFoto(foto: string, userId: string): Promise<string> {
-  if (!foto.startsWith("data:")) return foto;
-  const response = await fetch(foto);
-  const blob = await response.blob();
-  const contentType = blob.type || "image/jpeg";
-  const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
-  const path = `${userId}/${crypto.randomUUID()}.${extension}`;
-  const { data, error } = await requireSupabase().storage.from("pet-photos").upload(path, blob, {
-    contentType,
-    upsert: false,
-  });
-  if (error) throw error;
-  return requireSupabase().storage.from("pet-photos").getPublicUrl(data.path).data.publicUrl;
-}
-
 export function PetCareProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [datos, setDatos] = useState<DatosPetCare>(DATOS_VACIOS);
@@ -194,13 +179,14 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
       };
     }
 
+    const currentUser = user;
     setListo(false);
     setErrorCarga(null);
     async function cargar() {
       try {
         const supabase = requireSupabase();
         const [profileResult, petsResult, appointmentsResult, vaccinesResult, servicesResult] = await Promise.all([
-          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
           supabase.from("pets").select("*").order("created_at", { ascending: true }),
           supabase.from("appointments").select("*").order("appointment_date", { ascending: true }),
           supabase.from("vaccines").select("*").order("created_at", { ascending: false }),
@@ -212,15 +198,15 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
 
         let profile = profileResult.data as ProfileRow | null;
         if (!profile) {
-          const metadata = user.user_metadata;
+          const metadata = currentUser.user_metadata;
           const { data, error } = await supabase
             .from("profiles")
             .upsert(
               {
-                id: user.id,
-                full_name: String(metadata.full_name ?? metadata.name ?? ""),
-                email: user.email ?? "",
-                avatar_url: String(metadata.avatar_url ?? metadata.picture ?? ""),
+                id: currentUser.id,
+                full_name: String(metadata["full_name"] ?? metadata["name"] ?? ""),
+                email: currentUser.email ?? "",
+                avatar_url: String(metadata["avatar_url"] ?? metadata["picture"] ?? ""),
               },
               { onConflict: "id" },
             )
@@ -250,7 +236,7 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
     return () => {
       activo = false;
     };
-  }, [user?.id]);
+  }, [user]);
 
   const requireUser = useCallback(() => {
     if (!user) throw new Error("Inicia sesión para guardar información.");
@@ -260,7 +246,6 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
   const agregarMascota = useCallback<PetCareStore["agregarMascota"]>(
     async (mascota) => {
       const currentUser = requireUser();
-      const foto = await guardarFoto(mascota.foto, currentUser.id);
       const { data, error } = await requireSupabase()
         .from("pets")
         .insert({
@@ -271,7 +256,7 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
           birth_date: mascota.fechaNacimiento,
           sex: mascota.sexo,
           weight: mascota.peso,
-          photo_url: foto,
+          photo_url: mascota.foto,
           notes: mascota.notas.trim(),
         })
         .select("*")
@@ -287,16 +272,16 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
 
   const actualizarMascota = useCallback<PetCareStore["actualizarMascota"]>(
     async (id, cambios) => {
-      const currentUser = requireUser();
+      requireUser();
       const update: Record<string, unknown> = {};
-      if (cambios.nombre !== undefined) update.name = cambios.nombre.trim();
-      if (cambios.especie !== undefined) update.species = cambios.especie;
-      if (cambios.raza !== undefined) update.breed = cambios.raza.trim();
-      if (cambios.fechaNacimiento !== undefined) update.birth_date = cambios.fechaNacimiento;
-      if (cambios.sexo !== undefined) update.sex = cambios.sexo;
-      if (cambios.peso !== undefined) update.weight = cambios.peso;
-      if (cambios.foto !== undefined) update.photo_url = await guardarFoto(cambios.foto, currentUser.id);
-      if (cambios.notas !== undefined) update.notes = cambios.notas.trim();
+      if (cambios.nombre !== undefined) update["name"] = cambios.nombre.trim();
+      if (cambios.especie !== undefined) update["species"] = cambios.especie;
+      if (cambios.raza !== undefined) update["breed"] = cambios.raza.trim();
+      if (cambios.fechaNacimiento !== undefined) update["birth_date"] = cambios.fechaNacimiento;
+      if (cambios.sexo !== undefined) update["sex"] = cambios.sexo;
+      if (cambios.peso !== undefined) update["weight"] = cambios.peso;
+      if (cambios.foto !== undefined) update["photo_url"] = cambios.foto;
+      if (cambios.notas !== undefined) update["notes"] = cambios.notas.trim();
 
       const { data, error } = await requireSupabase().from("pets").update(update).eq("id", id).select("*").single();
       if (error) throw error;
@@ -352,12 +337,12 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
     async (id, cambios) => {
       requireUser();
       const update: Record<string, unknown> = {};
-      if (cambios.mascotaId !== undefined) update.pet_id = cambios.mascotaId;
-      if (cambios.servicioId !== undefined) update.service_id = cambios.servicioId;
-      if (cambios.fecha !== undefined) update.appointment_date = cambios.fecha;
-      if (cambios.hora !== undefined) update.appointment_time = cambios.hora;
-      if (cambios.motivo !== undefined) update.reason = cambios.motivo.trim();
-      if (cambios.estado !== undefined) update.status = cambios.estado;
+      if (cambios.mascotaId !== undefined) update["pet_id"] = cambios.mascotaId;
+      if (cambios.servicioId !== undefined) update["service_id"] = cambios.servicioId;
+      if (cambios.fecha !== undefined) update["appointment_date"] = cambios.fecha;
+      if (cambios.hora !== undefined) update["appointment_time"] = cambios.hora;
+      if (cambios.motivo !== undefined) update["reason"] = cambios.motivo.trim();
+      if (cambios.estado !== undefined) update["status"] = cambios.estado;
       const { data, error } = await requireSupabase().from("appointments").update(update).eq("id", id).select("*").single();
       if (error) throw error;
       const actualizada = mapAppointment(data as AppointmentRow);
@@ -396,12 +381,12 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
     async (id, cambios) => {
       requireUser();
       const update: Record<string, unknown> = {};
-      if (cambios.mascotaId !== undefined) update.pet_id = cambios.mascotaId;
-      if (cambios.nombre !== undefined) update.vaccine_name = cambios.nombre.trim();
-      if (cambios.fechaAplicacion !== undefined) update.application_date = cambios.fechaAplicacion;
-      if (cambios.proximaFecha !== undefined) update.next_dose_date = cambios.proximaFecha;
-      if (cambios.observaciones !== undefined) update.notes = cambios.observaciones.trim();
-      if (cambios.veterinario !== undefined) update.veterinarian = cambios.veterinario.trim();
+      if (cambios.mascotaId !== undefined) update["pet_id"] = cambios.mascotaId;
+      if (cambios.nombre !== undefined) update["vaccine_name"] = cambios.nombre.trim();
+      if (cambios.fechaAplicacion !== undefined) update["application_date"] = cambios.fechaAplicacion;
+      if (cambios.proximaFecha !== undefined) update["next_dose_date"] = cambios.proximaFecha;
+      if (cambios.observaciones !== undefined) update["notes"] = cambios.observaciones.trim();
+      if (cambios.veterinario !== undefined) update["veterinarian"] = cambios.veterinario.trim();
       const { data, error } = await requireSupabase().from("vaccines").update(update).eq("id", id).select("*").single();
       if (error) throw error;
       const actualizada = mapVaccine(data as VaccineRow);
@@ -425,11 +410,10 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
   const actualizarUsuario = useCallback<PetCareStore["actualizarUsuario"]>(
     async (cambios) => {
       const currentUser = requireUser();
-      const foto = cambios.foto === undefined ? datos.usuario.foto : await guardarFoto(cambios.foto, currentUser.id);
       const update = {
         full_name: cambios.nombre ?? datos.usuario.nombre,
         phone: cambios.telefono ?? datos.usuario.telefono,
-        avatar_url: foto,
+        avatar_url: cambios.foto ?? datos.usuario.foto,
         preferences: cambios.preferencias ?? datos.usuario.preferencias,
       };
       const { data, error } = await requireSupabase().from("profiles").update(update).eq("id", currentUser.id).select("*").single();

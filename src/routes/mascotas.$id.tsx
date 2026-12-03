@@ -67,11 +67,17 @@ function PerfilMascota() {
         ? `${salud.pendientes} ${salud.pendientes === 1 ? "vacuna por aplicar" : "vacunas por aplicar"}`
         : "Aún no hay vacunas registradas";
 
-  function guardarFoto() {
+  async function guardarFoto() {
     if (!mascota) return;
-    actualizarMascota(mascota.id, { foto: fotoNueva });
-    toast.success(`La foto de ${mascota.nombre} se actualizó.`);
-    setCambiandoFoto(false);
+    try {
+      await actualizarMascota(mascota.id, { foto: fotoNueva });
+      toast.success(`La foto de ${mascota.nombre} se actualizó.`);
+      setCambiandoFoto(false);
+    } catch (error) {
+      toast.error("No se pudo actualizar la foto.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    }
   }
 
   return (

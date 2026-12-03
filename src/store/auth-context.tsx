@@ -5,6 +5,7 @@ import { getSupabaseClient } from "@/lib/supabase";
 
 interface AuthState {
   configured: boolean;
+  configurationError: string | null;
   loading: boolean;
   session: Session | null;
   user: User | null;
@@ -15,24 +16,32 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [configured, setConfigured] = useState(false);
+  const [configurationError, setConfigurationError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
-    const supabase = getSupabaseClient();
-    if (!supabase) {
+    try {
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        setConfigured(false);
+        setLoading(false);
+        return;
+      }
+
+      setConfigured(true);
+      const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+        setSession(nextSession);
+        setLoading(false);
+      });
+
+      return () => data.subscription.unsubscribe();
+    } catch (error) {
+      setConfigurationError(error instanceof Error ? error.message : "Revisa la configuración de Supabase.");
       setConfigured(false);
       setLoading(false);
-      return;
+      return undefined;
     }
-
-    setConfigured(true);
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      setLoading(false);
-    });
-
-    return () => data.subscription.unsubscribe();
   }, []);
 
   async function cerrarSesion() {
@@ -43,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ configured, loading, session, user: session?.user ?? null, cerrarSesion }}>
+    <AuthContext.Provider value={{ configured, configurationError, loading, session, user: session?.user ?? null, cerrarSesion }}>
       {children}
     </AuthContext.Provider>
   );
