@@ -1,42 +1,110 @@
-# PetCare Veterinaria
+# PetCare 🐾 — Gestión veterinaria para dueños de mascotas
 
-Crea una aplicación web responsive (escritorio y móvil) en React + Vite + TypeScript + Tailwind llamada "PetCare": gestión veterinaria para que los dueños registren mascotas, agenden citas, controlen vacunas y consulten servicios. Todo en español, sin backend: usa un contexto global de React (Context/Zustand) con persistencia en localStorage y datos de ejemplo precargados.
+Proyecto final de **Desarrollo de Aplicaciones Web en la Nube y Móviles** · CUCEI, Universidad de Guadalajara · Ciclo 2026B · Profesor: Zeus Emanuel Gutierrez Cobian.
 
-DISEÑO: moderno, limpio, amigable. Paleta pastel: durazno #FFC9B5 (primario), lila suave #D9CCF2 (secundario), amarillo mantequilla #FFF1B8 (acentos), azul cielo #BFE3F5, rosa pastel #FFD1DC, fondo crema #FFF9F4, tarjetas blancas, texto ciruela oscuro #3B3355. Títulos en Fredoka y textos/botones en Nunito (Google Fonts). Tarjetas blancas con esquinas muy redondeadas, sombras suaves, iconos de huellitas (lucide-react), botones consistentes. Usa 60% fondos crema/blanco, 30% colores pastel, 10% detalles.
+## Descripción
 
-NAVEGACIÓN (react-router): menú lateral en escritorio (Inicio, Mis mascotas, Mis citas, Vacunas, Servicios, Mi perfil, con logo PetCare con huella arriba). En móvil, barra inferior fija (Inicio, Mascotas, Citas, Perfil) con acceso a Vacunas y Servicios desde Inicio. Rutas: /, /mascotas, /mascotas/:id, /citas, /citas/nueva, /vacunas, /servicios, /perfil.
+PetCare es una aplicación web responsive (escritorio y móvil), toda en español, para que los dueños registren a sus mascotas, agenden citas veterinarias, lleven el control de sus vacunas y consulten los servicios disponibles. No usa backend: los datos viven en un único store de React (Context) y se guardan en el `localStorage` del navegador, con datos de ejemplo precargados.
 
-DATOS COMPARTIDOS (un único store, nunca datos independientes por página):
-- Usuario: id, nombre, correo, teléfono, foto, preferencias {notificaciones, recordatorios}. Precarga "Karen Rodriguez".
-- Mascotas: id, usuarioId, nombre, especie, raza, fechaNacimiento, sexo, peso, foto, notas. Precarga Choco (perro Criollo cafe, 11 años, 32kg) y Luna (gata Domestic Shorthair, 2 años, 5 kg), usando fotos de Unsplash.
-- Servicios: id, nombre, descripción, precio (MXN), imagen: Consulta general $150, Vacunación $150, Desparasitación desde $100 a $350, Baño y estética $350, Revisión médica $300, Corte de uñas $200.
-- Citas: id, mascotaId, servicioId, fecha, hora, motivo, estado (Pendiente, Confirmada, Cancelada, Completada). Precarga una cita de Choco (10 dic 2026, 11:00 a.m., Consulta general, Confirmada), una completada de Luna (15 nov 2026) y una cancelada.
-- Vacunas: id, mascotaId, nombre, fechaAplicacion, proximaFecha, veterinario, observaciones, estado (Aplicada, Pendiente, Próxima).
-La edad se calcula desde fechaNacimiento.
+## Problema que resuelve
 
-CONSTRUYE AHORA: el layout general (menú, barra superior con buscador y avatar), el store con datos de ejemplo, la página INICIO y la página SERVICIOS.
-- Inicio: hero con saludo personalizado "¡Bienvenida, Karen!" e ilustración/foto de perro y gato, contadores calculados del store (mascotas registradas, cita próxima, vacunas pendientes, servicios), lista de "Próximas citas" (mascota, servicio, fecha, estado), consejo de cuidado aleatorio de una lista de 6 consejos, y botones: Agregar mascota, Agendar cita, Ver mis mascotas, Ver mis citas.
-- Servicios: tarjetas con imagen, nombre, descripción, precio y botones "Ver detalles" (modal con descripción ampliada) y "Agendar servicio" (navega a /citas/nueva?servicio=ID para preseleccionarlo).
+La información de las mascotas suele estar dispersa (carnets en papel, mensajes, notas). PetCare la centraliza en una sola interfaz: quién es cada mascota, cuándo es su próxima cita, qué vacunas tiene registradas y cuánto cuesta cada servicio. Las fechas de vacunación las define siempre el veterinario; la app solo registra, no prescribe calendarios.
 
-PIE DE PÁGINA en todas las páginas: "PetCare· Proyecto final de Desarrollo de Aplicaciones Web en la Nube y Móviles", Integrantes: Karen Itzell Sanchez Rodriguez (220934522) y Brayan Ernesto De los Santos Gonzáles, Profesor: Zeus Emanuel Gutierrez Cobian, Ciclo 2026B, CUCEI – Universidad de Guadalajara, y un mini calendario del mes actual con el día de hoy resaltado.
+## Integrantes y rol
 
-This project was built with [Lovable](https://lovable.dev).
+| Integrante | Rol |
+| --- | --- |
+| Karen Itzell Sanchez Rodriguez  | Organizacion y desarrollo de las pantallas con apoyo de la IA Lovable, creación de repositorio y "publicación de la app/pagina |
+| Brayan Ernesto De los Santos Gonzáles | Cfreación y organzación de la estructura de la app. Edicion y organizacion de README, Diagrama, pdf y video demostrativo. Edición al diseño y manejo de errores|
 
-## Build with Lovable
+## Tecnologías
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/0a9796c1-b0c2-4721-b97f-8d21f4be16bf).
+- **TanStack Start** y **TanStack Router** (rutas por archivo en `src/routes`)
+- **React**, **Vite** y **TypeScript**
+- **Tailwind CSS** y componentes shadcn/ui (Radix)
+- **localStorage** para la persistencia (sin backend)
+- **Vitest** para las pruebas
+- Fuentes Fredoka y Nunito (Google Fonts) e iconos de **lucide-react**
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Herramientas de IA utilizadas
 
-## Development
+- **Lovable**: generó la base de la app (layout, store, Inicio, Servicios, formularios, reglas y base de Petty-Bott) con prompts en tres etapas.
+- **Claude**: se usó para organizar y revisar el código generado anteriormente (borrador) y como apoyo para completar las conexiones entre las pagina.
+- **Petty-Bott** (asistente dentro de la app): usa un modelo de lenguaje a través de una función de servidor; si no está disponible, responde con reglas locales. No da diagnósticos ni calendarios de vacunación.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### Resumen de los prompts principales
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+1. **Comienzo**: definió la app, la paleta pastel, la navegación, el store único de datos y construyó el layout, Inicio, Servicios y el pie de página.
+2. **Páginas**: pidió Mis mascotas, Perfil de mascota, Agendar cita (pasos, horarios de 9:00 a 18:00 cada media hora, sin fechas pasadas), Mis citas, Vacunas y Mi perfil, con validaciones y datos sincronizados.
+3. **Información**: pidió el asistente Petty-Bott, la página `/diagrama`, la revisión de calidad (confirmaciones, toasts, estados vacíos, responsive en 375 px y 1280 px) y este README.
+
+## Funcionalidades
+
+- **Inicio**: saludo, contadores calculados del store, próximas citas y consejo de cuidado aleatorio.
+- **Mis mascotas**: tarjetas, búsqueda por nombre, agregar, editar y eliminar con confirmación (foto por URL o subida con vista previa).
+- **Perfil de mascota**: datos, próxima cita, resumen de salud y pestañas Información, Vacunas, Historial médico y Citas, filtradas solo por esa mascota.
+- **Agendar cita**: 5 pasos con validación, calendario sin fechas pasadas y horarios libres por media hora.
+- **Mis citas**: pestañas Próximas, Anteriores y Canceladas, filtros por estado y fecha, detalle, cancelar con confirmación y "Marcar como completada".
+- **Vacunas**: selector de mascota, estado de vacunación, historial (tabla en escritorio, tarjetas en móvil), registrar, editar y eliminar.
+- **Servicios**: catálogo con detalle y acceso directo a agendar con el servicio preseleccionado.
+- **Mi perfil**: datos editables con validación, preferencias que persisten y "Cerrar sesión" que reinicia los datos de ejemplo.
+- **Petty-Bott**: chat flotante de consejos generales de cuidado.
+- **Cómo funciona PetCare** (`/diagrama`): diagrama de pantallas y tabla de entradas y salidas de datos.
+
+## Estructura del proyecto
+
 ```
+src/
+├── routes/            Páginas (TanStack Router): index, mascotas.index, mascotas.$id,
+│                      citas.index, citas.nueva, vacunas, servicios, perfil, diagrama
+├── components/
+│   ├── layout/        Menú lateral, barra inferior, buscador, pie de página y mini calendario
+│   ├── mascotas/      Formulario de mascota
+│   ├── vacunas/       Formulario de vacuna
+│   ├── ui/            Componentes base (shadcn/ui)
+│   └── PettyBott.tsx  Chat flotante
+├── store/             Store único (Context + localStorage), datos de ejemplo,
+│                      selectores y validaciones
+├── lib/               Reglas y servidor de Petty-Bott, utilidades
+├── hooks/             use-hoy, use-mobile
+└── test/              Pruebas de Vitest
+```
+
+## Instalación y ejecución
+
+```bash
+git clone https://github.com/ka-2801/ProyectoFinal_PetCare-veterinaria.git
+cd ProyectoFinal_PetCare-veterinaria
+npm install
+npm run dev      # servidor de desarrollo
+npm test         # pruebas
+npm run build    # compilación de producción
+```
+
+> El asistente Petty-Bott usa el servicio de IA de Lovable cuando está disponible; sin él, responde con reglas locales y la app funciona igual.
+
+## Capturas de pantalla
+
+<!-- COMPLETAR: agrega capturas reales en docs/capturas/ y enlázalas aquí -->
+
+| Pantalla | Captura |
+| --- | --- |
+| Inicio | _pendiente_ |
+| Mis mascotas | _pendiente_ |
+| Perfil de mascota | _pendiente_ |
+| Agendar cita | _pendiente_ |
+| Mis citas | _pendiente_ |
+| Vacunas | _pendiente_ |
+| Mi perfil | _pendiente_ |
+| Petty-Bott | _pendiente_ |
+| Cómo funciona PetCare | _pendiente_ |
+
+## Despliegue
+
+- Link de la aplicación: **[COMPLETAR]**
+- Video de evidencia: **[COMPLETAR]**
+
+## Conclusiones
+
+[COMPLETAR: qué aprendieron, qué dificultades hubo (por ejemplo, completar el proyecto sin créditos de la herramienta de IA), cómo se verificó lo que generó la IA y qué mejorarían.]
+
