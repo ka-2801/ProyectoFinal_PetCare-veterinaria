@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PaginaEnConstruccion } from "@/components/PaginaEnConstruccion";
 
 export const Route = createFileRoute("/vacunas")({
+  validateSearch: (search: Record<string, unknown>): { mascota?: string } => (typeof search["mascota"] === "string" ? { mascota: search["mascota"] } : {}),
   head: () => ({
     meta: [
       { title: "Vacunas · PetCare" },
