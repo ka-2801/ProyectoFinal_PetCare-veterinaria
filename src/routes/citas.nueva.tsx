@@ -5,9 +5,11 @@ import { formatearPrecio } from "@/store/selectors";
 import { usePetCare } from "@/store/petcare-store";
 
 export const Route = createFileRoute("/citas/nueva")({
-  validateSearch: (search: Record<string, unknown>): { servicio?: string } => {
-    const servicio = search["servicio"];
-    return typeof servicio === "string" ? { servicio } : {};
+  validateSearch: (search: Record<string, unknown>): { servicio?: string; mascota?: string } => {
+    const resultado: { servicio?: string; mascota?: string } = {};
+    if (typeof search["servicio"] === "string") resultado.servicio = search["servicio"];
+    if (typeof search["mascota"] === "string") resultado.mascota = search["mascota"];
+    return resultado;
   },
   head: () => ({
     meta: [
@@ -37,3 +39,4 @@ function NuevaCita() {
     </PaginaEnConstruccion>
   );
 }
+
