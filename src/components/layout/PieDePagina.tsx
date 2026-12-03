@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { PawPrint } from "lucide-react";
 
 import { MiniCalendario } from "./MiniCalendario";
@@ -14,7 +15,7 @@ export function PieDePagina() {
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)]">
             <dt className="font-extrabold">Integrantes</dt>
             <dd>
-              Karen Itzell Sanchez Rodriguez (220934522)
+              Karen Itzell Sanchez Rodriguez
               <br />
               Brayan Ernesto De los Santos Gonzáles
             </dd>
@@ -24,6 +25,11 @@ export function PieDePagina() {
             <dd>2026B</dd>
           </dl>
           <p className="text-muted-foreground">CUCEI – Universidad de Guadalajara</p>
+          <p>
+            <Link to="/diagrama" className="font-extrabold underline underline-offset-4">
+              Cómo funciona PetCare
+            </Link>
+          </p>
         </div>
         <div className="flex justify-center md:justify-end">
           <MiniCalendario />
