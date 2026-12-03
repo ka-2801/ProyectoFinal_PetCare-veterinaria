@@ -26,10 +26,11 @@ function Formulario({ mascota, onCerrar, onGuardada }: { mascota?: Mascota | und
     notas: mascota?.notas ?? "",
   });
   const [errores, setErrores] = useState<ReturnType<typeof validarMascota>>({});
+  const [guardando, setGuardando] = useState(false);
   const cambiar = <K extends keyof typeof v>(clave: K, valor: (typeof v)[K]) => setV((a) => ({ ...a, [clave]: valor }));
   const especies = ESPECIES.includes(v.especie) ? ESPECIES : [v.especie, ...ESPECIES];
 
-  function guardar(e: FormEvent) {
+  async function guardar(e: FormEvent) {
     e.preventDefault();
     const hoyISO = aISO(new Date());
     const encontrados = validarMascota(v, hoyISO);
@@ -48,16 +49,25 @@ function Formulario({ mascota, onCerrar, onGuardada }: { mascota?: Mascota | und
       foto: v.foto,
       notas: v.notas.trim(),
     };
-    if (mascota) {
-      actualizarMascota(mascota.id, datos);
-      toast.success(`Los datos de ${datos.nombre} se actualizaron.`);
-      onGuardada?.({ ...mascota, ...datos });
-    } else {
-      const creada = agregarMascota(datos);
-      toast.success(`${datos.nombre} se agregó a tus mascotas.`, { description: "Ya puedes agendarle citas y registrar sus vacunas." });
-      onGuardada?.(creada);
+    setGuardando(true);
+    try {
+      if (mascota) {
+        await actualizarMascota(mascota.id, datos);
+        toast.success(`Los datos de ${datos.nombre} se actualizaron.`);
+        onGuardada?.({ ...mascota, ...datos });
+      } else {
+        const creada = await agregarMascota(datos);
+        toast.success(`${datos.nombre} se agregó a tus mascotas.`, { description: "Ya puedes agendarle citas y registrar sus vacunas." });
+        onGuardada?.(creada);
+      }
+      onCerrar();
+    } catch (error) {
+      toast.error("No se pudo guardar la mascota.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    } finally {
+      setGuardando(false);
     }
-    onCerrar();
   }
 
   return (
@@ -114,7 +124,7 @@ function Formulario({ mascota, onCerrar, onGuardada }: { mascota?: Mascota | und
         <Button type="button" variant="outline" onClick={onCerrar}>
           Cancelar
         </Button>
-        <Button type="submit">{mascota ? "Guardar cambios" : "Guardar mascota"}</Button>
+        <Button type="submit" disabled={guardando}>{guardando ? "Guardando…" : mascota ? "Guardar cambios" : "Guardar mascota"}</Button>
       </div>
     </form>
   );
