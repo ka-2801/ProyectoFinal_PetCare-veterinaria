@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AppLayout } from "../components/layout/AppLayout";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "../components/ui/sonner";
 import { PetCareProvider } from "../store/petcare-store";
 
 function NotFoundComponent() {
@@ -129,6 +130,7 @@ function RootComponent() {
         <AppLayout>
           <Outlet />
         </AppLayout>
+        <Toaster richColors position="top-center" />
       </PetCareProvider>
     </QueryClientProvider>
   );
