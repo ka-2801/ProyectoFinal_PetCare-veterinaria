@@ -16,6 +16,7 @@ interface PetCareStore extends DatosPetCare {
   actualizarCita: (id: string, cambios: Partial<Omit<Cita, "id">>) => void;
   agregarVacuna: (v: Omit<Vacuna, "id">) => Vacuna;
   actualizarVacuna: (id: string, cambios: Partial<Omit<Vacuna, "id">>) => void;
+  eliminarVacuna: (id: string) => void;
   actualizarUsuario: (cambios: Partial<Omit<Usuario, "id">>) => void;
   restablecerDatos: () => void;
 }
@@ -100,6 +101,10 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
     setDatos((d) => ({ ...d, vacunas: d.vacunas.map((v) => (v.id === id ? { ...v, ...cambios } : v)) }));
   }, []);
 
+  const eliminarVacuna = useCallback<PetCareStore["eliminarVacuna"]>((id) => {
+    setDatos((d) => ({ ...d, vacunas: d.vacunas.filter((v) => v.id !== id) }));
+  }, []);
+
   const actualizarUsuario = useCallback<PetCareStore["actualizarUsuario"]>((cambios) => {
     setDatos((d) => ({ ...d, usuario: { ...d.usuario, ...cambios } }));
   }, []);
@@ -118,10 +123,11 @@ export function PetCareProvider({ children }: { children: ReactNode }) {
       actualizarCita,
       agregarVacuna,
       actualizarVacuna,
+      eliminarVacuna,
       actualizarUsuario,
       restablecerDatos,
     }),
-    [datos, listo, agregarMascota, actualizarMascota, eliminarMascota, agregarCita, actualizarCita, agregarVacuna, actualizarVacuna, actualizarUsuario, restablecerDatos],
+    [datos, listo, agregarMascota, actualizarMascota, eliminarMascota, agregarCita, actualizarCita, agregarVacuna, actualizarVacuna, eliminarVacuna, actualizarUsuario, restablecerDatos],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
