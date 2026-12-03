@@ -5,6 +5,7 @@ import { usePetCare } from "@/store/petcare-store";
 
 import { Buscador } from "./Buscador";
 import { Logo } from "./Logo";
+import { PettyBott } from "../PettyBott";
 import { MENU } from "./navegacion";
 import { PieDePagina } from "./PieDePagina";
 
@@ -80,6 +81,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
           ))}
         </div>
       </nav>
+
+      <PettyBott />
     </div>
   );
 }
