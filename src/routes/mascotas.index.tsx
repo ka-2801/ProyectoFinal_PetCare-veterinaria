@@ -50,11 +50,17 @@ function MisMascotas() {
     setFormularioAbierto(true);
   }
 
-  function confirmarEliminar() {
+  async function confirmarEliminar() {
     if (!porEliminar) return;
-    eliminarMascota(porEliminar.id);
-    toast.success(`${porEliminar.nombre} se eliminó de tus mascotas.`);
-    setPorEliminar(null);
+    try {
+      await eliminarMascota(porEliminar.id);
+      toast.success(`${porEliminar.nombre} se eliminó de tus mascotas.`);
+      setPorEliminar(null);
+    } catch (error) {
+      toast.error("No se pudo eliminar la mascota.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    }
   }
 
   return (

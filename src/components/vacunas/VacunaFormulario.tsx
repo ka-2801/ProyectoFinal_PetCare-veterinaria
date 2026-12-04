@@ -21,9 +21,10 @@ function Formulario({ vacuna, mascotaInicial, onCerrar }: { vacuna?: Vacuna | un
     observaciones: vacuna?.observaciones ?? "",
   });
   const [errores, setErrores] = useState<ReturnType<typeof validarVacuna>>({});
+  const [guardando, setGuardando] = useState(false);
   const cambiar = (clave: keyof typeof v, valor: string) => setV((a) => ({ ...a, [clave]: valor }));
 
-  function guardar(e: FormEvent) {
+  async function guardar(e: FormEvent) {
     e.preventDefault();
     const encontrados = validarVacuna(v);
     setErrores(encontrados);
@@ -40,14 +41,23 @@ function Formulario({ vacuna, mascotaInicial, onCerrar }: { vacuna?: Vacuna | un
       observaciones: v.observaciones.trim(),
       estado: estadoDeVacuna(v.fechaAplicacion || null, v.proximaFecha || null),
     };
-    if (vacuna) {
-      actualizarVacuna(vacuna.id, datos);
-      toast.success(`La vacuna ${datos.nombre} se actualizó.`);
-    } else {
-      agregarVacuna(datos);
-      toast.success(`La vacuna ${datos.nombre} quedó registrada.`);
+    setGuardando(true);
+    try {
+      if (vacuna) {
+        await actualizarVacuna(vacuna.id, datos);
+        toast.success(`La vacuna ${datos.nombre} se actualizó.`);
+      } else {
+        await agregarVacuna(datos);
+        toast.success(`La vacuna ${datos.nombre} quedó registrada.`);
+      }
+      onCerrar();
+    } catch (error) {
+      toast.error("No se pudo guardar la vacuna.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    } finally {
+      setGuardando(false);
     }
-    onCerrar();
   }
 
   return (
@@ -83,7 +93,7 @@ function Formulario({ vacuna, mascotaInicial, onCerrar }: { vacuna?: Vacuna | un
         <Button type="button" variant="outline" onClick={onCerrar}>
           Cancelar
         </Button>
-        <Button type="submit">{vacuna ? "Guardar cambios" : "Guardar vacuna"}</Button>
+        <Button type="submit" disabled={guardando}>{guardando ? "Guardando…" : vacuna ? "Guardar cambios" : "Guardar vacuna"}</Button>
       </div>
     </form>
   );

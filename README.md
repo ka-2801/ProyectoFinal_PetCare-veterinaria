@@ -4,7 +4,7 @@ Proyecto final de **Desarrollo de Aplicaciones Web en la Nube y Móviles** · CU
 
 ## Descripción
 
-PetCare es una aplicación web responsive (escritorio y móvil), toda en español, para que los dueños registren a sus mascotas, agenden citas veterinarias, lleven el control de sus vacunas y consulten los servicios disponibles. No usa backend: los datos viven en un único store de React (Context) y se guardan en el `localStorage` del navegador, con datos de ejemplo precargados.
+PetCare es una aplicación web responsive (escritorio y móvil), toda en español, para que los dueños registren a sus mascotas, agenden citas veterinarias, lleven el control de sus vacunas y consulten los servicios disponibles. El acceso se realiza con Google y Supabase guarda los datos de cada cuenta en PostgreSQL, protegidos por Row Level Security.
 
 ## Problema que resuelve
 
@@ -22,7 +22,7 @@ La información de las mascotas suele estar dispersa (carnets en papel, mensajes
 - **TanStack Start** y **TanStack Router** (rutas por archivo en `src/routes`)
 - **React**, **Vite** y **TypeScript**
 - **Tailwind CSS** y componentes shadcn/ui (Radix)
-- **localStorage** para la persistencia (sin backend)
+- **Supabase** para autenticación con Google, PostgreSQL y persistencia por usuario
 - **Vitest** para las pruebas
 - Fuentes Fredoka y Nunito (Google Fonts) e iconos de **lucide-react**
 
@@ -47,7 +47,7 @@ La información de las mascotas suele estar dispersa (carnets en papel, mensajes
 - **Mis citas**: pestañas Próximas, Anteriores y Canceladas, filtros por estado y fecha, detalle, cancelar con confirmación y "Marcar como completada".
 - **Vacunas**: selector de mascota, estado de vacunación, historial (tabla en escritorio, tarjetas en móvil), registrar, editar y eliminar.
 - **Servicios**: catálogo con detalle y acceso directo a agendar con el servicio preseleccionado.
-- **Mi perfil**: datos editables con validación, preferencias que persisten y "Cerrar sesión" que reinicia los datos de ejemplo.
+- **Mi perfil**: datos editables con validación, preferencias persistentes y cierre de sesión de Google.
 - **Petty-Bott**: chat flotante de consejos generales de cuidado.
 - **Cómo funciona PetCare** (`/diagrama`): diagrama de pantallas y tabla de entradas y salidas de datos.
 
@@ -55,7 +55,7 @@ La información de las mascotas suele estar dispersa (carnets en papel, mensajes
 
 ```
 src/
-├── routes/            Páginas (TanStack Router): index, mascotas.index, mascotas.$id,
+├── routes/            Páginas (TanStack Router): login, index, mascotas.index, mascotas.$id,
 │                      citas.index, citas.nueva, vacunas, servicios, perfil, diagrama
 ├── components/
 │   ├── layout/        Menú lateral, barra inferior, buscador, pie de página y mini calendario
@@ -63,22 +63,34 @@ src/
 │   ├── vacunas/       Formulario de vacuna
 │   ├── ui/            Componentes base (shadcn/ui)
 │   └── PettyBott.tsx  Chat flotante
-├── store/             Store único (Context + localStorage), datos de ejemplo,
-│                      selectores y validaciones
+├── store/             Context de sesión y store conectado a Supabase,
+│                      selectores, tipos y validaciones
+├── lib/supabase.ts    Cliente público de Supabase
+└── supabase/migrations/ Esquema SQL, relaciones, políticas RLS y servicios iniciales
 ├── lib/               Reglas y servidor de Petty-Bott, utilidades
 ├── hooks/             use-hoy, use-mobile
 └── test/              Pruebas de Vitest
 ```
+
+## Configuración de Supabase
+
+1. Crea un proyecto en Supabase y ejecuta el contenido de `supabase/migrations/20261203000000_petcare.sql` en el SQL Editor. La migración crea las tablas, las reglas RLS y el catálogo inicial de servicios.
+2. En Supabase, copia la URL del proyecto y su clave pública `anon`/`publishable`. Agrégalas a Secrets de Replit con los nombres `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. No uses la clave `service_role` en el navegador.
+3. En **Authentication → URL Configuration**, configura la URL pública de la aplicación y agrega las direcciones de desarrollo y producción a **Redirect URLs**, incluyendo `/login**` para permitir el parámetro de retorno.
+4. En Google Cloud Console, crea credenciales OAuth de tipo **Web application**. Copia la URL de callback que muestra **Supabase → Authentication → Providers → Google** como URI de redirección autorizada en Google. En la misma pantalla de Supabase, habilita Google e introduce allí el Client ID y Client Secret de Google; nunca los agregues al código del frontend.
+5. Reinicia la app. El primer acceso de Google crea automáticamente el perfil del usuario.
+
+El catálogo inicial conserva los servicios que ya mostraba la aplicación. Las mascotas, citas y vacunas de demostración no se migran a las cuentas reales.
 
 ## Instalación y ejecución
 
 ```bash
 git clone https://github.com/ka-2801/ProyectoFinal_PetCare-veterinaria.git
 cd ProyectoFinal_PetCare-veterinaria
-npm install
-npm run dev      # servidor de desarrollo
-npm test         # pruebas
-npm run build    # compilación de producción
+bun install
+bun run dev      # servidor de desarrollo
+bun run test     # pruebas
+bun run build    # compilación de producción
 ```
 
 > El asistente Petty-Bott usa el servicio de IA de Lovable cuando está disponible; sin él, responde con reglas locales y la app funciona igual.

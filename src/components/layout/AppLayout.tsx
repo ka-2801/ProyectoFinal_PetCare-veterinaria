@@ -1,6 +1,7 @@
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
 
+import { useAuth } from "@/store/auth-context";
 import { usePetCare } from "@/store/petcare-store";
 
 import { Buscador } from "./Buscador";
@@ -10,7 +11,30 @@ import { MENU } from "./navegacion";
 import { PieDePagina } from "./PieDePagina";
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  const { usuario } = usePetCare();
+  const { usuario, listo, error } = usePetCare();
+  const auth = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const esLogin = location.pathname === "/login";
+  const destino = `${location.pathname}${location.searchStr}`;
+
+  useEffect(() => {
+    if (!esLogin && !auth.loading && !auth.user) {
+      void navigate({ to: "/login", search: { next: destino } });
+    }
+  }, [auth.loading, auth.user, destino, esLogin, navigate]);
+
+  if (esLogin) return <div className="min-h-screen bg-background">{children}</div>;
+
+  if (auth.loading || !auth.user || !listo) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <p role="status" className="rounded-3xl bg-card px-6 py-4 font-bold shadow-soft">
+          {auth.loading ? "Comprobando tu sesión…" : "Cargando tu información…"}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -50,13 +74,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </div>
             <Buscador />
             <Link to="/perfil" className="ml-auto flex shrink-0 items-center gap-3 rounded-full p-1 hover:bg-muted sm:pr-4" aria-label="Mi perfil">
-              <img src={usuario.foto} alt="" width={40} height={40} className="size-10 rounded-full border-2 border-primary object-cover" />
+              <img src={usuario.foto || "/favicon.svg"} alt="" width={40} height={40} className="size-10 rounded-full border-2 border-primary object-cover" />
               <span className="hidden text-sm font-extrabold sm:block">{usuario.nombre}</span>
             </Link>
           </div>
         </header>
 
         <div className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
+          {error ? <p role="alert" className="mb-5 rounded-2xl bg-destructive/10 p-4 text-sm font-bold text-destructive">No se pudo cargar o guardar la información: {error}</p> : null}
           <main>{children}</main>
           <PieDePagina />
         </div>

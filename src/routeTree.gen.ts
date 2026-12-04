@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DiagramaRouteImport } from './routes/diagrama'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as ServiciosRouteImport } from './routes/servicios'
 import { Route as VacunasRouteImport } from './routes/vacunas'
@@ -27,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const DiagramaRoute = DiagramaRouteImport.update({
   id: '/diagrama',
   path: '/diagrama',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -68,6 +74,7 @@ const MascotasIdRoute = MascotasIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/diagrama': typeof DiagramaRoute
+  '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/servicios': typeof ServiciosRoute
   '/vacunas': typeof VacunasRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/diagrama': typeof DiagramaRoute
+  '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/servicios': typeof ServiciosRoute
   '/vacunas': typeof VacunasRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/diagrama': typeof DiagramaRoute
+  '/login': typeof LoginRoute
   '/perfil': typeof PerfilRoute
   '/servicios': typeof ServiciosRoute
   '/vacunas': typeof VacunasRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/diagrama'
+    | '/login'
     | '/perfil'
     | '/servicios'
     | '/vacunas'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/diagrama'
+    | '/login'
     | '/perfil'
     | '/servicios'
     | '/vacunas'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/diagrama'
+    | '/login'
     | '/perfil'
     | '/servicios'
     | '/vacunas'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DiagramaRoute: typeof DiagramaRoute
+  LoginRoute: typeof LoginRoute
   PerfilRoute: typeof PerfilRoute
   ServiciosRoute: typeof ServiciosRoute
   VacunasRoute: typeof VacunasRoute
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/diagrama'
       fullPath: '/diagrama'
       preLoaderRoute: typeof DiagramaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -218,6 +238,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DiagramaRoute: DiagramaRoute,
+  LoginRoute: LoginRoute,
   PerfilRoute: PerfilRoute,
   ServiciosRoute: ServiciosRoute,
   VacunasRoute: VacunasRoute,

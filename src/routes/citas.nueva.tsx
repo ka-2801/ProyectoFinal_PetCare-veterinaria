@@ -65,6 +65,7 @@ function NuevaCita() {
   const [hora, setHora] = useState("");
   const [motivo, setMotivo] = useState("");
   const [errores, setErrores] = useState<ReturnType<typeof validarCita>>({});
+  const [guardando, setGuardando] = useState(false);
 
   if (!listo) return <CargandoLista />;
 
@@ -85,7 +86,7 @@ function NuevaCita() {
   const fechaISO = fecha ? aISO(fecha) : "";
   const libres = fechaISO && hoy ? horariosDisponibles(citas, fechaISO, { hoyISO, hora: aHora(hoy) }) : [];
 
-  function confirmar() {
+  async function confirmar() {
     const datos = { mascotaId: mascota?.id ?? "", servicioId: servicio?.id ?? "", fecha: fechaISO, hora };
     const encontrados = validarCita(datos, hoyISO);
     if (!encontrados.hora && !libres.includes(hora)) encontrados.hora = "Ese horario ya no está disponible. Elige otro.";
@@ -94,9 +95,18 @@ function NuevaCita() {
       toast.error("Completa los datos obligatorios de la cita.");
       return;
     }
-    agregarCita({ ...datos, motivo: motivo.trim(), estado: "Pendiente" });
-    toast.success("¡Cita agendada!", { description: `${servicio?.nombre} para ${mascota?.nombre} el ${formatearFechaLarga(fechaISO)} a las ${formatearHora(hora)}.` });
-    void navigate({ to: "/citas" });
+    setGuardando(true);
+    try {
+      await agregarCita({ ...datos, motivo: motivo.trim(), estado: "Pendiente" });
+      toast.success("¡Cita agendada!", { description: `${servicio?.nombre} para ${mascota?.nombre} el ${formatearFechaLarga(fechaISO)} a las ${formatearHora(hora)}.` });
+      void navigate({ to: "/citas" });
+    } catch (error) {
+      toast.error("No se pudo guardar la cita.", {
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    } finally {
+      setGuardando(false);
+    }
   }
 
   return (
@@ -210,8 +220,8 @@ function NuevaCita() {
             </div>
           </dl>
           <div className="mt-5 flex flex-col gap-2">
-            <Button size="lg" onClick={confirmar}>
-              <CalendarCheck /> Confirmar cita
+            <Button size="lg" onClick={() => void confirmar()} disabled={guardando}>
+              <CalendarCheck /> {guardando ? "Guardando…" : "Confirmar cita"}
             </Button>
             <Button asChild variant="outline">
               <Link to="/citas">Cancelar</Link>

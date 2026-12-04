@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CargandoLista, EstadoVacio } from "@/components/EstadoVacio";
 import { usePetCare } from "@/store/petcare-store";
 import { formatearPrecio } from "@/store/selectors";
 import type { Servicio } from "@/store/types";
@@ -23,8 +24,10 @@ export const Route = createFileRoute("/servicios")({
 });
 
 function Servicios() {
-  const { servicios } = usePetCare();
+  const { servicios, listo } = usePetCare();
   const [detalle, setDetalle] = useState<Servicio | null>(null);
+
+  if (!listo) return <CargandoLista columnas />;
 
   return (
     <div>
@@ -36,7 +39,13 @@ function Servicios() {
         <p className="mt-2 text-muted-foreground">Elige lo que tu mascota necesita y agenda en un par de pasos.</p>
       </header>
 
-      <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {servicios.length === 0 ? (
+        <div className="mt-6">
+          <EstadoVacio titulo="No hay servicios disponibles" texto="El catálogo se carga desde Supabase. Ejecuta la migración del proyecto para agregar los servicios iniciales." />
+        </div>
+      ) : null}
+
+      {servicios.length > 0 ? <ul className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {servicios.map((s, i) => (
           <li key={s.id} className="flex flex-col overflow-hidden rounded-[2rem] bg-card shadow-soft transition-shadow hover:shadow-lift">
             <img
@@ -66,7 +75,7 @@ function Servicios() {
             </div>
           </li>
         ))}
-      </ul>
+      </ul> : null}
 
       <Dialog open={detalle !== null} onOpenChange={(abierto) => !abierto && setDetalle(null)}>
         {detalle ? (
