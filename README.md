@@ -1,3 +1,137 @@
+# PetCare Veterinaria
+
+Aplicación web para que los dueños de mascotas registren a sus peludos, agenden citas veterinarias, lleven el control de sus vacunas y consulten los servicios disponibles. Todo está en español y funciona sin backend: los datos se guardan en el navegador.
+
+**Proyecto final** de la materia *Desarrollo de Aplicaciones Web en la Nube y Móviles* · CUCEI, Universidad de Guadalajara · Ciclo 2026B
+
+- **Repositorio:** `<enlace al repositorio>`
+- **Despliegue:** `<enlace de la app publicada>`
+- **Video de evidencia:** `<enlace al video>`
+
+## Descripción y problema que resuelve
+
+Quienes tienen mascotas suelen llevar sus citas y vacunas en notas sueltas, chats o de memoria, y es fácil olvidar un refuerzo o una consulta. PetCare reúne todo en un solo lugar: el perfil de cada mascota, su agenda, su registro de vacunas y su historial médico, con un resumen en la pantalla de inicio.
+
+## Integrantes y roles
+
+| Integrante | Matrícula | Rol |
+| --- | --- | --- |
+| Karen Itzell Sanchez Rodriguez | 220934522 | `<por completar>` |
+| Brayan Ernesto De los Santos Gonzáles | `<por completar>` | `<por completar>` |
+
+**Profesor:** Zeus Emanuel Gutierrez Cobian
+
+## Tecnologías utilizadas
+
+- **React 19** y **TypeScript**
+- **TanStack Start** y **TanStack Router** (rutas por archivos, con renderizado en servidor)
+- **Vite** como herramienta de compilación
+- **Tailwind CSS v4** y **shadcn/ui** (componentes de Radix UI)
+- **lucide-react** para los íconos, **sonner** para los avisos, **react-day-picker** y **date-fns** para el calendario
+- **Zod** para validar los datos del servidor
+- **Vitest** y **Testing Library** para las pruebas
+- **Lovable AI Gateway** para el asistente Petty-Bott
+
+## Herramientas de IA utilizadas
+
+- **Lovable:** generación y ajuste de la aplicación a partir de prompts.
+- **Claude:** revisión del proyecto contra los requisitos, detección de pendientes y apoyo con el código y la documentación.
+- **Petty-Bott (dentro de la app):** asistente que responde dudas generales de cuidado de mascotas mediante el AI Gateway de Lovable.
+
+### Cómo se usó la IA
+
+El prompt inicial pidió una app de gestión veterinaria con paleta pastel, fuentes Fredoka y Nunito, navegación lateral en escritorio y barra inferior en móvil, y un único almacén de datos compartido con persistencia en `localStorage`. A partir de ahí se avanzó por etapas:
+
+1. Diseño general, almacén de datos con datos de ejemplo, Inicio y Servicios.
+2. Reglas compartidas (horarios, estados de vacuna, validaciones) y formularios.
+3. Mis mascotas, perfil de mascota, Mis citas, Agendar cita, Vacunas y Mi perfil.
+4. Petty-Bott, con reglas locales de respaldo para cuando la IA no responde.
+5. Revisión con IA de lo que faltaba frente a los requisitos del proyecto.
+
+`<Pegar aquí los prompts principales que usaron, o resumirlos.>`
+
+Petty-Bott tiene límites definidos en sus instrucciones: no da diagnósticos, no recomienda medicamentos ni dosis, y no da calendarios de vacunación. Ante síntomas sugiere acudir con un veterinario.
+
+## Funcionalidades principales
+
+- **Inicio:** saludo personalizado, contadores calculados (mascotas, próxima cita, vacunas pendientes, servicios), próximas citas y consejo de cuidado aleatorio.
+- **Mis mascotas:** listado con búsqueda por nombre; agregar, editar y eliminar mascotas con validación.
+- **Perfil de mascota:** datos, edad calculada desde la fecha de nacimiento, próxima cita, resumen de salud, vacunas, historial médico y citas.
+- **Agendar cita:** flujo de cinco pasos (mascota, servicio, fecha, horario y motivo) con horarios que ocultan los ya ocupados.
+- **Mis citas:** pestañas Próximas, Anteriores y Canceladas, filtros por estado y fecha, detalle, cancelar y marcar como completada.
+- **Vacunas:** registro por mascota, estado de vacunación, tabla en escritorio y tarjetas en móvil.
+- **Servicios:** catálogo con precios en MXN, detalle en ventana y botón para agendar con el servicio ya elegido.
+- **Mi perfil:** datos personales, preferencias de notificaciones y cierre de sesión que restablece los datos de ejemplo.
+- **Buscador** en la barra superior para mascotas y servicios.
+- **Petty-Bott:** botón flotante con chat de consejos generales.
+- **Diseño responsivo:** menú lateral en escritorio y barra inferior en móvil.
+
+## Estructura del proyecto
+
+```text
+src/
+├── routes/              # Una pantalla por archivo (TanStack Router)
+│   ├── __root.tsx       # Estructura general, avisos y proveedor de datos
+│   ├── index.tsx        # Inicio
+│   ├── mascotas.index.tsx / mascotas.$id.tsx
+│   ├── citas.index.tsx / citas.nueva.tsx
+│   ├── vacunas.tsx
+│   ├── servicios.tsx
+│   └── perfil.tsx
+├── components/
+│   ├── layout/          # Menú, barra superior, buscador, pie de página y mini calendario
+│   ├── mascotas/        # Formulario de mascota
+│   ├── vacunas/         # Formulario de vacuna
+│   └── ui/              # Componentes base de shadcn/ui
+├── store/
+│   ├── petcare-store.tsx  # Almacén único con persistencia en localStorage
+│   ├── seed.ts            # Datos de ejemplo, servicios y consejos
+│   ├── selectors.ts       # Cálculos y formato (edad, citas próximas, horarios, etc.)
+│   ├── validaciones.ts    # Reglas de los formularios
+│   └── types.ts
+├── lib/                 # Petty-Bott (servidor y reglas locales) y utilidades
+└── test/                # Pruebas con Vitest
+```
+
+Todas las pantallas leen y escriben en el mismo almacén (`usePetCare`); ninguna guarda su propia copia de los datos.
+
+## Instalación y ejecución
+
+Requisitos: Node.js 20 o superior y npm.
+
+```sh
+git clone <enlace-del-repositorio>
+cd <nombre-del-repositorio>
+npm install
+npm run dev
+```
+
+Después abre la dirección que muestre la terminal (normalmente `http://localhost:5173`).
+
+| Comando | Para qué sirve |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Compilación para producción |
+| `npm run preview` | Vista previa de la compilación |
+| `npm test` | Ejecuta las pruebas |
+| `npm run lint` | Revisa el código |
+
+Los datos se guardan en el `localStorage` del navegador. Para volver a los datos de ejemplo, usa **Cerrar sesión** en Mi perfil.
+
+Petty-Bott usa el AI Gateway de Lovable, que necesita la variable `LOVABLE_API_KEY` en el servidor. Si no está disponible, el chat responde con sus reglas locales.
+
+## Capturas de pantalla
+
+`<Agregar capturas en escritorio (1280 px) y móvil (375 px) de: Inicio, Mis mascotas, Perfil de mascota, Agendar cita, Mis citas, Vacunas, Servicios, Mi perfil y Petty-Bott.>`
+
+## Diagrama de funcionamiento
+
+`<Agregar la imagen del diagrama de pantallas o el enlace a la página /diagrama.>`
+
+## Conclusiones
+
+`<Conclusión del equipo y, si lo piden, una por integrante.>`
+
 # PetCare 🐾 — Gestión veterinaria para dueños de mascotas
 
 Proyecto final de **Desarrollo de Aplicaciones Web en la Nube y Móviles** · CUCEI, Universidad de Guadalajara · Ciclo 2026B · Profesor: Zeus Emanuel Gutierrez Cobian.
